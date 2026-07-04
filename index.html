@@ -173,16 +173,17 @@ function freshState(){
   return { teams, players:{}, trades:[], resolved:null, totalVolume:0 };
 }
 
-// ---------- storage: public JSON blob, no accounts needed ----------
-// The market lives at jsonblob.com under a code carried in the URL hash (#m=...).
+// ---------- storage: same-origin serverless proxy, no accounts needed ----------
+// The market lives behind /api/store (a Vercel function that forwards to a JSON
+// blob store server-side). The market code is carried in the URL hash (#m=...).
 // Whoever opens the page without a code becomes the organizer and creates the market.
-const BLOB_API = "https://jsonblob.com/api/jsonBlob";
+const BLOB_API = "/api/store";
 let binId = (location.hash.match(/m=([A-Za-z0-9-]+)/)||[])[1] || null;
 
 async function loadState(){
   if(!binId) return freshState();
   try{
-    const r = await fetch(BLOB_API + "/" + binId, {cache:"no-store"});
+    const r = await fetch(BLOB_API + "?id=" + binId, {cache:"no-store"});
     if(!r.ok) throw 0;
     return await r.json();
   }catch(e){ return state || freshState(); }
@@ -190,7 +191,7 @@ async function loadState(){
 async function saveState(s){
   if(!binId) return false;
   try{
-    const r = await fetch(BLOB_API + "/" + binId, {
+    const r = await fetch(BLOB_API + "?id=" + binId, {
       method:"PUT", headers:{"Content-Type":"application/json"},
       body: JSON.stringify(s)
     });
@@ -203,8 +204,8 @@ async function createMarket(){
     body: JSON.stringify(freshState())
   });
   if(!r.ok) throw new Error("create failed");
-  const loc = r.headers.get("Location") || "";
-  binId = loc.split("/").pop();
+  const data = await r.json();
+  binId = data.id;
   if(!binId) throw new Error("no id");
   location.hash = "m=" + binId;
 }
