@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catshi LIVE — 4th of July Tournament Market</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0f16; --panel:#111826; --panel2:#0e1420; --line:#1e2a3d;
+    --text:#e8eef7; --muted:#7d8ca3;
+    --green:#00d991; --green-dim:rgba(0,217,145,.12);
+    --red:#ff5d6c; --red-dim:rgba(255,93,108,.12);
+    --gold:#ffd166; --blue:#5aa9ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0;z-index:10;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px}
+  .logo .cat{width:28px;height:28px;border-radius:7px;background:var(--green);display:grid;place-items:center;font-size:16px}
+  .logo b{color:var(--green)}
+  .badge{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,93,108,.3);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:600;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.5}}
+  .me{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  .chip b{color:var(--green)}
+  main{max-width:760px;margin:0 auto;padding:20px 12px 80px}
+  h1{font-size:20px;margin-bottom:4px}
+  .sub{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  .volbar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:12px}
+  .volbar .track{height:6px;background:#1a2436;border-radius:3px;margin-top:8px;overflow:hidden}
+  .volbar .fill{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:3px;transition:width .5s}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+  .row{padding:14px 14px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .rtop{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;font-weight:700;font-size:12px;color:#0b0f16}
+  .tname{font-weight:600;font-size:15px}
+  .pos{font-size:11px;color:var(--muted);margin-top:2px}
+  .pos b{color:var(--gold)}
+  .price{margin-left:auto;text-align:right}
+  .price .p{font-size:20px;font-weight:600}
+  .price .d{font-size:11px}
+  .up{color:var(--green)} .dn{color:var(--red)} .fl{color:var(--muted)}
+  .rbot{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+  select.amt{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;font-family:'IBM Plex Mono',monospace;font-size:12px}
+  button.trade{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;border:none;border-radius:8px;padding:9px 0;flex:1;min-width:80px;cursor:pointer;transition:transform .08s,filter .15s}
+  button.trade:active{transform:scale(.96)}
+  button.trade:disabled{opacity:.35;cursor:not-allowed}
+  .buy{background:var(--green-dim);color:var(--green)}
+  .buy:hover:not(:disabled){filter:brightness(1.4)}
+  .sell{background:var(--red-dim);color:var(--red)}
+  .sell:hover:not(:disabled){filter:brightness(1.4)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+  .fitem{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .fitem:last-child{border:none}
+  .fitem .who{color:var(--blue);font-weight:600}
+  .fitem .t{color:var(--muted);font-size:11px;flex-shrink:0}
+  .lb{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .lb:last-child{border:none}
+  .lb .rank{color:var(--muted);width:24px;display:inline-block}
+  .winner-banner{background:linear-gradient(135deg,#1d3b2a,#3b3a1d);border:1px solid var(--gold);border-radius:14px;padding:20px;text-align:center;margin-bottom:18px}
+  .winner-banner .big{font-size:22px;font-weight:700;color:var(--gold);margin:6px 0}
+  details.admin{margin-top:24px;font-size:12px;color:var(--muted)}
+  details.admin summary{cursor:pointer;padding:8px 0}
+  .admin-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .admin-box select,.admin-box input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px;font-size:13px}
+  .admin-box button{background:var(--gold);color:#0b0f16;border:none;border-radius:8px;padding:10px;font-weight:700;cursor:pointer;font-size:13px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#16233a;border:1px solid var(--line);color:var(--text);padding:12px 16px;border-radius:10px;font-size:13px;opacity:0;transition:all .25s;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* name modal */
+  .modal{position:fixed;inset:0;background:rgba(5,8,13,.9);display:grid;place-items:center;z-index:100;padding:16px}
+  .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:380px;width:100%;text-align:center}
+  .modal h2{font-size:20px;margin-bottom:8px}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+  .modal input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font-size:15px;text-align:center;margin-bottom:12px}
+  .modal button{width:100%;background:var(--green);color:#0b0f16;border:none;border-radius:10px;padding:13px;font-weight:700;font-size:15px;cursor:pointer}
+  .loading{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:200;font-size:14px;color:var(--muted)}
+  .spin{display:inline-block;animation:spin 1.2s linear infinite;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="loading" id="loading"><span><span class="spin">🐈</span> Opening the exchange…</span></div>
+
+<div class="modal" id="nameModal" style="display:none">
+  <div class="box">
+    <h2>🐈 Welcome to Catshi</h2>
+    <p>The 4th of July Tournament market is LIVE. Pick a trader name to get <b style="color:var(--green)">$10,000</b> in play money. No registration, no KYC, no dignity required.</p>
+    <input id="nameInput" maxlength="20" placeholder="e.g. diamond_paws" autocomplete="off">
+    <button onclick="joinMarket()">Start trading</button>
+    <button onclick="watchOnly()" style="background:transparent;border:1px solid var(--line);color:var(--muted);margin-top:8px">👀 Just watch the market</button>
+    <p style="margin-top:12px;font-size:11px">Heads up: your name, trades, and P&L are visible to everyone in this market. That's the fun part.</p>
+  </div>
+</div>
+
+<header>
+  <div class="logo"><div class="cat">🐈</div>Cat<b>shi</b> <span class="badge" id="liveBadge">● LIVE</span></div>
+  <div class="me">
+    <div class="chip mono" id="meChip">—</div>
+    <div class="chip mono">Cash <b id="meCash">—</b></div>
+    <div class="chip mono" onclick="copyLink()" style="cursor:pointer" title="Copy market link">🔗</div>
+  </div>
+</header>
+
+<main>
+  <div id="shareBar" style="display:none;background:linear-gradient(135deg,#123a2c,#1d2c4d);border:1px solid var(--green);border-radius:14px;padding:16px;margin-bottom:18px;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px">
+      <div style="font-weight:700;font-size:14px">🎉 Market created — you're the organizer!</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">Send your buddies <b style="color:var(--text)">this exact link</b> (the code after the # is the market). Anyone with it can trade — no accounts, no apps.</div>
+    </div>
+    <button onclick="copyLink()" style="background:var(--green);color:#0b0f16;border:none;border-radius:10px;padding:12px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Space Grotesk',sans-serif">🔗 Copy link</button>
+  </div>
+  <div id="winnerBanner"></div>
+  <h1>Who will win the 4th of July Weekend Tournament? 🎆</h1>
+  <div class="sub">Every team opens at <b>50¢</b>. Buying pushes a price up, selling pushes it down. If your team wins, each share pays <b>$1.00</b>. Everyone else's shares go to zero. Resolves tomorrow at 12:00.</div>
+
+  <div class="volbar mono">
+    <span>📊 Total market volume: <b id="volNow">$0</b> · no limits, degeneracy encouraged</span>
+  </div>
+
+  <div class="card" id="rows"></div>
+
+  <div class="panel">
+    <h2>🏆 Leaderboard <span style="text-transform:none;font-weight:400">(net worth = cash + shares at market price)</span></h2>
+    <div id="leaderboard"><span style="font-size:12px;color:var(--muted)">No traders yet.</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Recent activity</h2>
+    <div id="feed"><span style="font-size:12px;color:var(--muted)">No trades yet. Be the first degenerate.</span></div>
+  </div>
+
+  <details class="admin">
+    <summary>⚙️ Market admin (tournament organizer only)</summary>
+    <div class="admin-box">
+      <span>When the tournament ends, pick the winning team and enter the organizer password. Winning shares pay $1.00, all others expire worthless. This cannot be undone, so maybe wait until the trophy is actually handed out.</span>
+      <select id="resolveTeam"></select>
+      <input id="resolveConfirm" type="password" placeholder="Organizer password" autocomplete="off">
+      <button onclick="resolveMarket()">🏁 Resolve market</button>
+      <button onclick="resetMarket()" style="background:transparent;border:1px solid var(--red);color:var(--red)">🔄 Reset market (wipes all bets &amp; players)</button>
+    </div>
+  </details>
+
+  <p style="margin-top:24px;font-size:11px;color:#54617a;line-height:1.7">Catshi is a parody exchange between friends. Play money only. Regulated by absolutely no one. Odds may shift dramatically after the second hot dog. Meow responsibly. 🇺🇸</p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TEAMS = [
+  {id:"eli",  name:"Eli / Luciano",  init:"EL", color:"#00d991"},
+  {id:"yuh",  name:"Yuhen / Abe",    init:"YA", color:"#5aa9ff"},
+  {id:"ron",  name:"Ronnie / Dani",  init:"RD", color:"#ffd166"},
+  {id:"pab",  name:"Pablo / Alex",   init:"PA", color:"#c58bff"},
+  {id:"gab",  name:"Gabe / Roger",   init:"GR", color:"#ff8f5a"},
+  {id:"yali", name:"Yali (solo)",    init:"Y",  color:"#7d8ca3"},
+];
+const KEY = "catshi-market-v1";
+const START_CASH = 10000;
+const IMPACT_PER_DOLLAR = 1/250; // 1 cent per $250 traded
+
+let me = null;        // my trader name
+let state = null;     // shared market state
+let busy = false;
+
+function freshState(){
+  const teams = {};
+  TEAMS.forEach(t => teams[t.id] = {price:50, volume:0});
+  return { teams, players:{}, trades:[], resolved:null, totalVolume:0 };
+}
+
+// ---------- storage: public JSON blob, no accounts needed ----------
+// The market lives at jsonblob.com under a code carried in the URL hash (#m=...).
+// Whoever opens the page without a code becomes the organizer and creates the market.
+const BLOB_API = "https://jsonblob.com/api/jsonBlob";
+let binId = (location.hash.match(/m=([A-Za-z0-9-]+)/)||[])[1] || null;
+
+async function loadState(){
+  if(!binId) return freshState();
+  try{
+    const r = await fetch(BLOB_API + "/" + binId, {cache:"no-store"});
+    if(!r.ok) throw 0;
+    return await r.json();
+  }catch(e){ return state || freshState(); }
+}
+async function saveState(s){
+  if(!binId) return false;
+  try{
+    const r = await fetch(BLOB_API + "/" + binId, {
+      method:"PUT", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(s)
+    });
+    return r.ok;
+  }catch(e){ toastMsg("⚠️ Couldn't save — check connection, try again"); return false; }
+}
+async function createMarket(){
+  const r = await fetch(BLOB_API, {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(freshState())
+  });
+  if(!r.ok) throw new Error("create failed");
+  const loc = r.headers.get("Location") || "";
+  binId = loc.split("/").pop();
+  if(!binId) throw new Error("no id");
+  location.hash = "m=" + binId;
+}
+// tiny local memory for "who am I" (works on any host; safe fallback if blocked)
+const localMem = {};
+function remember(k,v){ try{ localStorage.setItem(k,v); }catch(e){ localMem[k]=v; } }
+function recall(k){ try{ return localStorage.getItem(k); }catch(e){ return localMem[k]||null; } }
+
+function fmt$(n){ return "$" + Math.round(n).toLocaleString(); }
+function clampPrice(p){ return Math.min(99, Math.max(1, Math.round(p))); }
+
+// ---------- rendering ----------
+function render(){
+  if(!state) return;
+  const resolved = state.resolved;
+  const p = state.players[me];
+
+  const meEl = document.getElementById("meChip");
+  if(me){
+    meEl.textContent = "👤 " + me;
+    meEl.style.cursor = "default";
+    meEl.onclick = null;
+  }else{
+    meEl.innerHTML = "👀 Spectating · <b style='color:var(--green)'>Join market</b>";
+    meEl.style.cursor = "pointer";
+    meEl.onclick = ()=>{ document.getElementById("nameModal").style.display = "grid"; };
+  }
+  document.getElementById("meCash").textContent = p ? fmt$(p.cash) : "—";
+
+  // volume
+  const vol = state.totalVolume || 0;
+  document.getElementById("volNow").textContent = fmt$(vol);
+
+  // winner banner
+  const wb = document.getElementById("winnerBanner");
+  if(resolved){
+    const w = TEAMS.find(t=>t.id===resolved);
+    wb.innerHTML = `<div class="winner-banner">🏆 MARKET RESOLVED<div class="big">${w.name} WIN!</div><div style="font-size:12px;color:var(--muted)">Winning shares paid $1.00 · all other shares expired worthless. Final standings below.</div></div>`;
+    document.getElementById("liveBadge").textContent = "RESOLVED";
+    document.getElementById("liveBadge").style.animation = "none";
+  } else wb.innerHTML = "";
+
+
+  // rows
+  document.getElementById("rows").innerHTML = TEAMS.map(t=>{
+    const tm = state.teams[t.id];
+    const myShares = p && p.positions[t.id] ? p.positions[t.id] : 0;
+    const showShares = Math.round(myShares);
+    const d = tm.price - 50;
+    const dCls = d>0?"up":(d<0?"dn":"fl");
+    const dTxt = resolved ? (t.id===resolved?"paid $1.00":"expired $0") : (d>0?"+"+d:d)+"¢ vs open";
+    const disabled = resolved ? "disabled" : "";
+    return `<div class="row">
+      <div class="rtop">
+        <div class="avatar" style="background:${t.color}">${t.init}</div>
+        <div>
+          <div class="tname">${t.name}</div>
+          <div class="pos">${showShares>0 ? `You own <b>${showShares.toLocaleString()}</b> shares` : "No position"}</div>
+        </div>
+        <div class="price">
+          <div class="p mono">${resolved ? (t.id===resolved?"100¢":"0¢") : tm.price+"¢"}</div>
+          <div class="d mono ${resolved?(t.id===resolved?'up':'dn'):dCls}">${dTxt}</div>
+        </div>
+      </div>
+      <div class="rbot">
+        <select class="amt mono" id="amt-${t.id}">
+          <option value="100">$100</option>
+          <option value="250">$250</option>
+          <option value="500">$500</option>
+          <option value="1000">$1,000</option>
+          <option value="2500">$2,500</option>
+          <option value="5000">$5,000</option>
+          <option value="all">🚀 ALL IN</option>
+        </select>
+        <button class="trade buy" ${disabled} onclick="trade('${t.id}','buy')">Buy</button>
+        <button class="trade sell" ${disabled||myShares<0.01?"disabled":""} onclick="trade('${t.id}','sell')">Sell</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  // leaderboard
+  const players = Object.entries(state.players).map(([name,pl])=>{
+    let worth = pl.cash;
+    TEAMS.forEach(t=>{
+      const sh = pl.positions[t.id]||0;
+      if(resolved) worth += t.id===resolved ? sh*1 : 0;
+      else worth += sh * state.teams[t.id].price/100;
+    });
+    return {name, worth};
+  }).sort((a,b)=>b.worth-a.worth);
+  document.getElementById("leaderboard").innerHTML = players.length ? players.map((pl,i)=>{
+    const medal = i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1)+".";
+    const pnl = pl.worth - START_CASH;
+    return `<div class="lb"><span><span class="rank">${medal}</span><b>${pl.name}</b>${pl.name===me?' <span style="color:var(--muted);font-size:11px">(you)</span>':''}</span><span class="mono">${fmt$(pl.worth)} <span class="${pnl>=0?'up':'dn'}" style="font-size:11px">${pnl>=0?'+':''}${fmt$(pnl).replace('$-','-$')}</span></span></div>`;
+  }).join("") : '<span style="font-size:12px;color:var(--muted)">No traders yet.</span>';
+
+  // feed
+  const feed = (state.trades||[]).slice(0,15);
+  document.getElementById("feed").innerHTML = feed.length ? feed.map(tr=>
+    `<div class="fitem"><span><span class="who">${tr.who}</span> ${tr.side==="buy"?"bought":"sold"} ${tr.shares} sh · ${tr.team} @ ${tr.price}¢</span><span class="t">${new Date(tr.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>`
+  ).join("") : '<span style="font-size:12px;color:var(--muted)">No trades yet. Be the first degenerate.</span>';
+
+  // resolve dropdown
+  const rs = document.getElementById("resolveTeam");
+  if(rs.options.length===0) rs.innerHTML = TEAMS.map(t=>`<option value="${t.id}">${t.name}</option>`).join("");
+}
+
+// ---------- actions ----------
+function watchOnly(){
+  document.getElementById("nameModal").style.display = "none";
+  render();
+  toastMsg("👀 Spectator mode. Tap 'Join market' up top whenever you're ready to lose money.");
+}
+
+async function trade(teamId, side){
+  if(!me){
+    document.getElementById("nameModal").style.display = "grid";
+    toastMsg("Pick a trader name first — then you can bet.");
+    return;
+  }
+  if(busy) return;
+  busy = true;
+  try{
+    state = await loadState(); // fresh read to reduce clobbering
+    if(state.resolved){ toastMsg("Market is resolved — trading closed."); return; }
+    const p = state.players[me];
+    if(!p){ toastMsg("Refresh and rejoin, trader not found."); return; }
+    const amtRaw = document.getElementById("amt-"+teamId).value;
+    const tm = state.teams[teamId];
+    const team = TEAMS.find(t=>t.id===teamId);
+    const CHUNK = 250; // execute in $250 slices so big orders walk the price (slippage)
+
+    if(side==="buy"){
+      let amt = amtRaw==="all" ? p.cash : Math.min(Number(amtRaw), p.cash);
+      if(amt < 1){ toastMsg("💸 Not enough cash. Sell something or accept your fate."); return; }
+      let spent = 0, shares = 0, remaining = amt;
+      while(remaining > 0.01 && tm.price < 99){
+        const slice = Math.min(CHUNK, remaining);
+        shares += slice / (tm.price/100);
+        spent += slice;
+        remaining -= slice;
+        tm.price = Math.min(99, clampPrice(tm.price + slice*IMPACT_PER_DOLLAR));
+      }
+      if(remaining > 0.01 && tm.price >= 99){
+        // price maxed out — fill the rest at 99¢
+        shares += remaining / 0.99;
+        spent += remaining;
+      }
+      if(shares < 0.01){ toastMsg("Amount too small at this price."); return; }
+      p.cash -= spent;
+      p.positions[teamId] = (p.positions[teamId]||0) + shares;
+      tm.volume += spent;
+      state.totalVolume += spent;
+      const avg = Math.round(spent/shares*100);
+      state.trades.unshift({who:me, side, shares:Math.round(shares), team:team.name, price:avg, ts:Date.now()});
+      toastMsg(`✅ Bought ${Math.round(shares).toLocaleString()} sh of ${team.name} · avg ${avg}¢${amtRaw==="all"?" · 🚀 FULL SEND":""}`);
+    }else{
+      const owned = p.positions[teamId]||0;
+      if(owned < 0.01){ toastMsg("You don't own any shares of this team."); return; }
+      let sharesToSell;
+      if(amtRaw==="all"){ sharesToSell = owned; }
+      else{
+        sharesToSell = Math.min(owned, Number(amtRaw) / (tm.price/100));
+      }
+      let sold = 0, proceeds = 0, remaining = sharesToSell;
+      while(remaining > 0.01){
+        const sliceShares = Math.min(remaining, CHUNK / (tm.price/100));
+        const val = sliceShares * tm.price/100;
+        proceeds += val;
+        sold += sliceShares;
+        remaining -= sliceShares;
+        tm.price = Math.max(1, clampPrice(tm.price - val*IMPACT_PER_DOLLAR));
+      }
+      p.cash += proceeds;
+      p.positions[teamId] = owned - sold;
+      if(p.positions[teamId] < 0.01) p.positions[teamId] = 0;
+      tm.volume += proceeds;
+      state.totalVolume += proceeds;
+      const avg = Math.max(1, Math.round(proceeds/sold*100));
+      state.trades.unshift({who:me, side, shares:Math.round(sold), team:team.name, price:avg, ts:Date.now()});
+      toastMsg(`💰 Sold ${Math.round(sold).toLocaleString()} sh of ${team.name} · avg ${avg}¢`);
+    }
+    state.trades = state.trades.slice(0,30);
+    await saveState(state);
+    render();
+  } finally { busy = false; }
+}
+
+const RESOLVE_HASH = "00827e7ce5cdf51776af0b37901267072e2a37f1e2d0c51ff5c2ee3641f0d315";
+async function sha256(str){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+async function resetMarket(){
+  const pw = document.getElementById("resolveConfirm").value;
+  if(!pw || (await sha256(pw)) !== RESOLVE_HASH){
+    toastMsg("🔒 Wrong password. Nice try, degenerate.");
+    document.getElementById("resolveConfirm").value = "";
+    return;
+  }
+  if(!confirm("Reset the entire market? All bets, balances, and traders will be wiped. Prices back to 50¢. This cannot be undone.")) return;
+  state = freshState();
+  const ok = await saveState(state);
+  if(ok){
+    me = null;
+    remember("catshi-me-" + binId, "");
+    render();
+    document.getElementById("nameModal").style.display = "grid";
+    toastMsg("🔄 Market reset. Fresh 50¢ prices, everyone re-joins.");
+  }
+}
+
+async function resolveMarket(){
+  const pw = document.getElementById("resolveConfirm").value;
+  if(!pw || (await sha256(pw)) !== RESOLVE_HASH){
+    toastMsg("🔒 Wrong password. Nice try, degenerate.");
+    document.getElementById("resolveConfirm").value = "";
+    return;
+  }
+  const winnerId = document.getElementById("resolveTeam").value;
+  state = await loadState();
+  if(state.resolved){ toastMsg("Already resolved."); render(); return; }
+  state.resolved = winnerId;
+  // pay out winners
+  Object.values(state.players).forEach(pl=>{
+    const sh = pl.positions[winnerId]||0;
+    pl.cash += sh * 1;
+    TEAMS.forEach(t=> pl.positions[t.id]=0);
+  });
+  await saveState(state);
+  render();
+  toastMsg("🏁 Market resolved! Winners paid out.");
+}
+
+async function joinMarket(){
+  const name = document.getElementById("nameInput").value.trim().replace(/[<>'"]/g,"").slice(0,20);
+  if(!name){ toastMsg("Pick a name first."); return; }
+  state = await loadState();
+  if(!state.players[name]){
+    state.players[name] = {cash:START_CASH, positions:{}};
+    await saveState(state);
+  }
+  me = name;
+  remember("catshi-me-" + binId, name);
+  document.getElementById("nameModal").style.display = "none";
+  render();
+  toastMsg(`Welcome, ${name}. ${fmt$(state.players[name].cash)} of house money. Don't blow it.`);
+}
+
+// ---------- toast + polling ----------
+let toastTimer;
+function toastMsg(m){
+  const t = document.getElementById("toast");
+  t.textContent = m; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+async function poll(){
+  if(busy) return;
+  try{
+    state = await loadState();
+    render();
+  }catch(e){}
+}
+
+(async function init(){
+  try{
+    if(!binId){
+      // no market code in the URL → this person is the organizer; create a fresh market
+      document.getElementById("loading").innerHTML = '<span><span class="spin">🐈</span> Creating your market…</span>';
+      await createMarket();
+      document.getElementById("shareBar").style.display = "flex";
+    }
+    me = recall("catshi-me-" + binId);
+    state = await loadState();
+    if(me && !state.players[me]) me = null;
+    document.getElementById("loading").style.display = "none";
+    if(!me) document.getElementById("nameModal").style.display = "grid";
+    render();
+    setInterval(poll, 4000);
+  }catch(e){
+    document.getElementById("loading").innerHTML = "⚠️ Couldn't open the exchange. Refresh to retry.";
+  }
+})();
+
+function copyLink(){
+  const url = location.href;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+    .then(()=>toastMsg("🔗 Link copied — send it to the group chat!"))
+    .catch(()=>{ prompt("Copy this link:", url); });
+}
+
+document.getElementById("nameInput")?.addEventListener("keydown", e=>{ if(e.key==="Enter") joinMarket(); });
+</script>
+</body>
+</html>
